@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robert trial - Load Planner - OneSight WMS</title>
+    <link rel="stylesheet" href="../../css/styles.css?v=20260827-auth-3">
+    <link rel="stylesheet" href="../../css/load-planner.css?v=20261020-independent-1">
+</head>
+<body>
+    <div class="app-container">
+        <div id="sidebar-container"></div>
+        <div class="main-wrapper">
+            <div id="header-container"></div>
+            <main class="main-content lp-page">
+                <p class="lp-message" role="note"><strong>ROBERT TRIAL — TEST ONLY.</strong> Evaluate proposed layouts with synthetic equipment first. This is not an approved loading or securement plan. PDFs are attached manually; no clinic records are updated.</p>
+                <div class="lp-heading">
+                    <div><p class="lp-eyebrow">Clinic logistics</p><h1>Build a load. Give the team a plan.</h1><p>Select the equipment, choose the truck, and download visual loading instructions.</p></div>
+                    <div class="lp-actions"><button type="button" id="lp-open-drafts" class="lp-button">Saved loads</button><button type="button" id="lp-save" class="lp-button">Save draft</button></div>
+                </div>
+                <p class="lp-storage" id="lp-storage">Sign in to load your equipment catalog and drafts.</p>
+                <div id="lp-message" class="lp-message" role="status" aria-live="polite" hidden></div>
+                <div class="lp-layout">
+                    <section class="lp-panel lp-setup" aria-labelledby="lp-setup-title">
+                        <div class="lp-panel-title"><span class="lp-number">1</span><div><h2 id="lp-setup-title">Clinic &amp; truck</h2><p>All measurements are inches; weights are pounds.</p></div></div>
+                        <form id="lp-setup-form">
+                            <label class="lp-field">Clinic / load name<input id="lp-clinic-name" name="clinicName" maxlength="120" placeholder="e.g. Kansas City clinic" required></label>
+                            <label class="lp-field">Clinic reference <span class="lp-optional">optional</span><input id="lp-clinic-id" name="clinicId" maxlength="120" placeholder="Clinic record ID"></label>
+                            <div class="lp-divider"></div>
+                            <label class="lp-field">Truck profile<select id="lp-truck-profile"><option value="custom">Custom truck</option><option value="kc">Kansas City example trailer</option></select></label>
+                            <label class="lp-field">Truck name<input id="lp-truck-name" name="truckName" maxlength="100" placeholder="e.g. Rental box truck" required></label>
+                            <p class="lp-field-caption">Usable interior dimensions</p>
+                            <div class="lp-fields-three">
+                                <label class="lp-field">Length (in)<input id="lp-length" type="number" min="0.01" max="2000" step="0.01" required></label>
+                                <label class="lp-field">Width (in)<input id="lp-width" type="number" min="0.01" max="2000" step="0.01" required></label>
+                                <label class="lp-field">Height (in)<input id="lp-height" type="number" min="0.01" max="2000" step="0.01" required></label>
+                            </div>
+                            <div class="lp-fields-two">
+                                <label class="lp-field">Door width (in)<input id="lp-door-width" type="number" min="0.01" max="2000" step="0.01" placeholder="Unknown"></label>
+                                <label class="lp-field">Door height (in)<input id="lp-door-height" type="number" min="0.01" max="2000" step="0.01" placeholder="Unknown"></label>
+                            </div>
+                            <label class="lp-field">Available cargo payload (lb)<input id="lp-payload" type="number" min="0.01" max="1000000" step="0.01" placeholder="Confirm for this vehicle"></label>
+                            <details class="lp-clearances"><summary>Clearances &amp; measurement confirmation</summary>
+                                <div class="lp-fields-two">
+                                    <label class="lp-field">Wall clearance (in)<input id="lp-wall-gap" type="number" min="0" max="24" step="0.01" value="0" required></label>
+                                    <label class="lp-field">Between items (in)<input id="lp-item-gap" type="number" min="0" max="24" step="0.01" value="0" required></label>
+                                </div>
+                                <label class="lp-check"><input type="checkbox" id="lp-truck-verified">I confirmed this truck's usable measurements, door opening and available payload.</label>
+                            </details>
+                        </form>
+                        <div class="lp-sample"><strong>Try Robert's Kansas City example</strong><p>12 equipment types, 19 pieces. Imported measurements still need confirmation.</p><button type="button" id="lp-sample" class="lp-button">Use Kansas City load</button></div>
+                    </section>
+                    <section class="lp-panel lp-equipment" aria-labelledby="lp-equipment-title">
+                        <div class="lp-panel-title"><span class="lp-number">2</span><div><h2 id="lp-equipment-title">Equipment for this load</h2><p>Add cabinets and packed cases from your catalog.</p></div><button type="button" id="lp-new-item" class="lp-button lp-push">+ New catalog item</button></div>
+                        <label class="lp-field lp-search">Find equipment<input id="lp-search" type="search" placeholder="Search by name or dimensions" maxlength="120"></label>
+                        <div id="lp-catalog" class="lp-catalog" aria-label="Equipment catalog"></div>
+                        <div class="lp-selection-heading"><h3>On this load</h3><span id="lp-piece-count" class="lp-pill">0 pieces</span></div>
+                        <div id="lp-selection" class="lp-selection"></div>
+                        <details class="lp-pallet-settings"><summary>Pallet sizes &amp; named pallets</summary>
+                            <p>Only items marked for palletizing go on pallets. Named and automatic pallets use these settings. Confirm defaults for your actual pallets.</p>
+                            <div class="lp-fields-three">
+                                <label class="lp-field">Pallet length (in)<input id="lp-pal-length" type="number" min="0.01" step="0.01"></label>
+                                <label class="lp-field">Pallet width (in)<input id="lp-pal-width" type="number" min="0.01" step="0.01"></label>
+                                <label class="lp-field">Base height (in)<input id="lp-pal-baseHeight" type="number" min="0.01" step="0.01"></label>
+                                <label class="lp-field">Max loaded height (in)<input id="lp-pal-maxHeight" type="number" min="0.01" step="0.01"></label>
+                                <label class="lp-field">Pallet tare (lb)<input id="lp-pal-tare" type="number" min="0.01" step="0.01"></label>
+                                <label class="lp-field">Cargo capacity (lb)<input id="lp-pal-payload" type="number" min="0.01" step="0.01"></label>
+                            </div>
+                            <div class="lp-fields-two"><label class="lp-field">Between items (in)<input id="lp-pal-itemGap" type="number" min="0" max="24" step="0.01"></label><label class="lp-field">Load allowed above pallet (lb)<input id="lp-pal-maxTopLoad" type="number" min="0" step="0.01"></label></div>
+                            <label class="lp-check"><input id="lp-pal-stackOnTop" type="checkbox">Loaded pallets may sit on top of other permitted units.</label>
+                            <label class="lp-check"><input id="lp-pal-flatTop" type="checkbox">Loaded pallets have a confirmed flat, load-bearing top for the weight entered above.</label>
+                            <label class="lp-check"><input id="lp-pal-verified" type="checkbox">I confirmed pallet dimensions, tare, capacity, height and stacking rules.</label>
+                            <div id="lp-pallet-list"></div><button type="button" id="lp-add-pallet" class="lp-button">+ Add named pallet</button>
+                        </details>
+                        <div class="lp-generate-bar"><p>Build selected pallets, then place loose equipment and loaded pallets in the truck. Stack only where allowed.</p><button type="button" id="lp-calculate" class="lp-button lp-primary">Generate load plan <span aria-hidden="true">→</span></button></div>
+                    </section>
+                </div>
+                <section id="lp-result" class="lp-panel lp-result" aria-labelledby="lp-result-title" hidden>
+                    <div class="lp-panel-title"><span class="lp-number">3</span><div><h2 id="lp-result-title">Review the loading plan</h2><p id="lp-result-subtitle"></p></div><button type="button" id="lp-download" class="lp-button lp-primary lp-push">Download PDF</button></div>
+                    <div id="lp-plan-status" class="lp-plan-status"></div>
+                    <div id="lp-metrics" class="lp-metrics"></div>
+                    <div class="lp-review-grid">
+                        <div class="lp-visual">
+                            <label class="lp-field">Inspect truck or build a pallet<select id="lp-inspect"><option value="truck">Truck load</option></select></label>
+                            <div class="lp-view-controls"><div role="group" aria-label="Diagram view"><button type="button" class="lp-button is-active" data-lp-view="3d" aria-pressed="true">3D view</button><button type="button" class="lp-button" data-lp-view="top" aria-pressed="false">Top view</button><button type="button" id="lp-reset-camera" class="lp-button">Reset camera</button></div><span id="lp-step-label"></span></div>
+                            <div id="lp-three" class="lp-three" aria-label="Interactive 3D loading view"></div><div id="lp-diagram" hidden></div><p id="lp-three-help" class="lp-coordinate-help">Drag to rotate · Scroll to zoom · Right-drag to pan. Pallets show their packed contents.</p>
+                            <label class="lp-step-control">Loading sequence<input id="lp-step" type="range" min="0" max="0" value="0"><span>Move through the steps, from the front wall toward the rear door.</span></label>
+                            <p class="lp-coordinate-help">X = from front wall. Y = from left wall, facing front from rear door. Z = height above the floor (or pallet deck in pallet view). All positions are inches.</p>
+                        </div>
+                        <div class="lp-steps-wrap"><h3>Loading steps</h3><ol id="lp-steps" class="lp-steps"></ol></div>
+                    </div>
+                    <div id="lp-unplaced"></div>
+                    <details class="lp-checks"><summary id="lp-checks-title">Before the team loads</summary><ul id="lp-check-list"></ul><p>Stacking requires full support on one permitted unit and checks the combined weight of everything above it. Confirm handling access, restraints and vehicle weight distribution with the responsible loader / driver. The layout does not calculate axle loads, securement or the physical loading path.</p></details>
+                    <p class="lp-download-help">Download the PDF and add it to the clinic record's attachments for the team. It includes the manifest, full layout and numbered loading sequence.</p>
+                </section>
+                <noscript>Enable JavaScript to use the WMS load planner.</noscript>
+            </main>
+        </div>
+    </div>
+    <dialog id="lp-item-dialog" class="lp-dialog" aria-labelledby="lp-item-title">
+        <form id="lp-item-form">
+            <div class="lp-dialog-heading"><h2 id="lp-item-title">New catalog item</h2><button type="button" class="lp-close" data-lp-close aria-label="Close item editor">×</button></div>
+            <p class="lp-dialog-intro">Measure the packed shipping unit, including its case, wheels and protrusions. Weight is per piece.</p>
+            <input id="lp-item-id" type="hidden">
+            <label class="lp-field">Equipment name<input id="lp-item-name" maxlength="100" required></label>
+            <div class="lp-fields-three">
+                <label class="lp-field">Length (in)<input id="lp-item-length" type="number" min="0.01" max="100000" step="0.01" required></label>
+                <label class="lp-field">Width (in)<input id="lp-item-width" type="number" min="0.01" max="100000" step="0.01" required></label>
+                <label class="lp-field">Height (in)<input id="lp-item-height" type="number" min="0.01" max="100000" step="0.01" required></label>
+            </div>
+            <div class="lp-fields-two"><label class="lp-field">Weight per piece (lb)<input id="lp-item-weight" type="number" min="0.01" max="100000" step="0.01" required></label><label class="lp-field">Diagram color<input id="lp-item-color" type="color" value="#137c99"></label></div>
+            <label class="lp-check"><input id="lp-item-rotate" type="checkbox" checked>May turn 90° on the floor (always upright).</label>
+            <label class="lp-check"><input id="lp-item-verified" type="checkbox">I confirmed the packed dimensions, weight, rotation and stacking limits.</label>
+            <label class="lp-field">Shipping unit<select id="lp-item-unitType"><option value="equipment">Individual case / equipment</option><option value="pallet">Already-loaded pallet (dimensions and weight include the pallet)</option></select></label>
+            <label class="lp-check"><input id="lp-item-stackOnTop" type="checkbox">May be placed on top of another permitted shipping unit.</label>
+            <label class="lp-check"><input id="lp-item-stackable" type="checkbox">Has a flat, load-bearing top and may support other items.</label>
+            <label class="lp-field">Maximum combined weight above this item (lb)<input id="lp-item-maxTopLoad" type="number" min="0" max="1000000" step="0.01" value="0"></label>
+            <label class="lp-field">Handling notes<textarea id="lp-item-notes" maxlength="1000" rows="3" placeholder="e.g. Protect the control panel; load with handles facing the rear door."></textarea></label>
+            <p id="lp-item-source" class="lp-dialog-intro"></p>
+            <p id="lp-item-error" class="lp-error" role="alert" hidden></p>
+            <div class="lp-dialog-actions"><button type="button" class="lp-button" data-lp-close>Cancel</button><button type="submit" class="lp-button lp-primary">Save catalog item</button></div>
+        </form>
+    </dialog>
+    <dialog id="lp-drafts-dialog" class="lp-dialog" aria-labelledby="lp-drafts-title">
+        <div class="lp-dialog-heading"><h2 id="lp-drafts-title">Saved loads</h2><button type="button" class="lp-close" data-lp-close aria-label="Close saved loads">×</button></div>
+        <p class="lp-dialog-intro">Saved for your WMS sign-in in this browser. Opening a draft replaces the current unsaved load.</p>
+        <div id="lp-drafts-list"></div>
+    </dialog>
+    <script src="../../js/main.js?v=20260827-auth-3"></script>
+    <script src="../../js/load-planner-core.js?v=20261020-independent-1"></script>
+    <script src="../../js/load-planner-report.js?v=20261020-independent-1"></script>
+    <script src="../../js/load-planner-page.js?v=20261020-independent-1"></script>
+    <script type="importmap">{"imports":{"three":"../../js/vendor/three/three.module.min.js"}}</script>
+    <script type="module" src="../../js/load-planner-3d.js?v=20261020-independent-1"></script>
+</body>
+</html>
