@@ -195,6 +195,7 @@ const CHATTER_APP_ACCESS_KEY = 'fQ$V6iIAVDh318F#';
 let _wmsUserEmail = '';
 let _wmsUserGuid  = '';
 window.WMSCurrentUser = window.WMSCurrentUser || null;
+const usesDataPageAuth = document.documentElement.dataset.auth === 'datapage';
 let _wmsAuthInitialized = false;
 let _wmsAuthObserver = null;
 let _wmsHadAuthenticatedUser = Boolean(window.WMSCurrentUser && window.WMSCurrentUser.authenticated);
@@ -796,6 +797,7 @@ function generateSidebar(activePage) {
         </nav>`).join('');
 
     queueMicrotask(() => {
+        if (usesDataPageAuth) return;
         const slot = document.getElementById('wms-user-script');
         if (slot && !slot.dataset.injected) {
             slot.dataset.injected = '1';
@@ -911,7 +913,7 @@ function setWMSUser(fullName, jobTitle, email, guid) {
 }
 
 document.addEventListener('DataPageReady', () => {
-    if (!document.querySelector('.main-content .cbLoginButton')) return;
+    if (usesDataPageAuth || !document.querySelector('.main-content .cbLoginButton')) return;
     window.WMSCurrentUser = null;
     _wmsUserEmail = '';
     _wmsUserGuid = '';
