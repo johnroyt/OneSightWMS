@@ -77,11 +77,18 @@
     };
   }
   function home(){
+    const cards=[
+      ['planning','Plan a project','Build a budget, submit a proposal and review changes with or without grant funding.','Planning desk'],
+      ['history','Trace a decision','Compare saved submissions, requests for changes and approvals by draft ID.','Version history'],
+      ['intake','Request a grant','Choose a partner and an eligible plan to start a request or reopen an existing grant.','Regional grant intake']
+    ];
     return '<div class="intro"><div><div class="eyebrow">OneSight Foundation</div><h1>Grants &amp; activities</h1></div><span class="mode">'+icon('lock')+'Caspio access</span></div>'+
       '<section class="hero"><div class="hero-copy"><div class="kicker">Grants desk · Demo records</div><h2>Follow a grant from request to invoice</h2><p>Find a request, check the agreement or trace the evidence behind an invoice.</p>'+
       launch(pages.desk,'','Open grants desk','btn white')+' <a class="btn white" href="'+path('management')+'">Management dashboard'+icon('dashboard')+'</a></div><div class="art" aria-hidden="true"></div></section>'+
+      '<div class="section-heading"><h2>Regional planning · Demo only</h2>'+(cards.some(([key])=>!isEmbedded(pages[key],''))?'<span class="hint">'+icon('external')+' Opens in Caspio</span>':'')+'</div>'+
+      '<div class="cards">'+cards.map(([key,title,description,label])=>'<section class="tile panel"><div class="tile-icon">'+icon(pages[key].icon)+'</div><h3>'+title+'</h3><p>'+description+'</p>'+launch(pages[key],'',label,'go')+'</section>').join('')+'</div>'+
       '<div class="section-heading"><h2>October 2026 portfolio</h2></div>'+
-      '<section class="panel tile"><h3>Optimy snapshot</h3><p>Review outstanding items or search all applications in the monthly report.</p><div class="report-tools">'+launch({key:'october'},'','Review follow-ups','go')+launch(pages.portfolio,'','Open portfolio','go')+'</div></section>'+
+      '<section class="panel tile"><h3>Optimy snapshot</h3><p>Review outstanding items or search all applications in the monthly report.</p><div class="report-tools">'+launch({key:'october'},'','Review follow-ups','btn')+launch(pages.portfolio,'','Open portfolio','btn')+'</div></section>'+
       finder(pages.overview,'');
   }
   function recordMenu(p,id){
@@ -93,8 +100,16 @@
     if(!dest) return crumb+'<p class="intro-note">'+p.description+'</p>'+finder(p,'')+
       '<div class="footnote">'+icon('info')+'<span>Need the grant ID? '+launch(pages.desk,'','Find it in the grants desk','go')+'</span></div>';
     const context=p.key==='evidence'?'<div class="context">Grant <strong>'+id+'</strong> Invoice <strong>'+here.invoice+'</strong><a href="'+href(pages.invoices,id)+'">Back to invoices</a></div>'+recordMenu(pages.invoices,id):p.record?'<div class="context">Grant <strong>'+id+'</strong><a href="'+href(p)+'">Change grant</a></div>'+recordMenu(p,id):'';
+    if(dest.embed && (p===pages.planning||p===pages.proposal)){
+      const desk=p===pages.planning;
+      return crumb+'<div class="report-tools"><span>'+p.description+'</span>'+
+        launch(desk?pages.history:pages.planning,'',desk?'Version history':'Planning desk','go')+
+        '<a class="go" target="_blank" rel="noopener noreferrer" href="'+dest.direct+'">Open full screen'+icon('external')+'</a></div>'+
+        '<iframe class="panel" title="'+p.title+'" style="display:block;width:100%;height:max(75vh,680px)" src="'+dest.direct+'"></iframe>'+
+        '<p class="footnote">If sign-in stalls, return here and <a href="'+href(p)+'">reload this page</a>. Unsaved edits will be lost.</p>';
+    }
     if(dest.embed){
-      const note=isDashboard(p)?(p.key==='management'?'Live register · Demo grants':'October 2026 · Optimy snapshot'):p.key==='evidence'?'Routing authorization and payment are separate.':p===pages.portfolio?'October 2026 snapshot · Optimy project IDs':p===pages.desk?'Demo requests · Select a grant ID to open its overview.':'';
+      const note=p===pages.history||p===pages.intake?p.description:isDashboard(p)?(p.key==='management'?'Live register · Demo grants':'October 2026 · Optimy snapshot'):p.key==='evidence'?'Routing authorization and payment are separate.':p===pages.portfolio?'October 2026 snapshot · Optimy project IDs':p===pages.desk?'Demo requests · Select a grant ID to open its overview.':'';
       const heading=p===pages.overview?'<div class="intro"><div><div class="eyebrow">Demo grant</div><h1>'+id+'</h1></div><a class="btn" href="'+href(pages.desk)+'">'+icon('back')+'Grants desk</a></div>'+recordMenu(p,id):crumb+context;
       const tools=note?'<span>'+note+'</span>':'<a class="go" href="'+href(p)+'">Change grant</a>';
       const extra=isDashboard(p)?window.GrantDashboard.header(p.key):'';
@@ -143,7 +158,7 @@
   }
   function mount(p,id){
     const dest=selected(p);
-    if(!dest?.embed)return;
+    if(!dest?.embed||p===pages.planning||p===pages.proposal)return;
     const container=$('dp-root'),state=$('dp-state');
     const script=document.createElement('script');
     let finished=false;
@@ -160,12 +175,12 @@
           }
         }
       }
-      if(p.record||p===pages.desk||p===pages.management){
+      if(p.record||p===pages.intake||p===pages.desk||p===pages.management){
         for(const a of container.querySelectorAll('a[href]:not([download]):not([onclick])')){
           const next=internal(a.getAttribute('href'),p.key,id);
           if(!next)continue;
           const dest=route(next.split('?')[1]||'');
-          if(!dest || (p===pages.desk||p===pages.management ? dest.p!==pages.overview :
+          if(!dest || (p===pages.intake ? ![pages.overview,pages.desk,pages.proposal].includes(dest.p) : p===pages.desk||p===pages.management ? dest.p!==pages.overview :
              !dest.p.record||dest.id!==id))continue;
           if(a.target && a.target!=='_blank' && a.target!=='_self')continue;
           a.setAttribute('href',next);

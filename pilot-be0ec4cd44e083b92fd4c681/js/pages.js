@@ -11,8 +11,16 @@
     home:       ['Workspace', 'Home', 'dashboard', '', ''],
     portfolio:  ['Workspace', 'Grant portfolio', 'layers', '975940006784b64d5162421c9f73',
       'Search the October 2026 snapshot by project, partner, region or Optimy status. Use the Optimy ID here. The grant finder uses a separate internal ID.'],
+    planning:   ['Planning', 'Planning desk', 'calendar', '975940002edf3f088dc74096b581',
+      'Choose New proposal to save a practice submission. Changes to built-in examples reset on refresh.'],
+    history:    ['Planning', 'Version history', 'layers', '975940000405a29438384dc7bc4b',
+      'Search by draft ID or title. Each row is a saved version. Read amounts in the listed currency.'],
+    proposal:   ['Planning', 'Proposal worksheet', 'purchase', '975940007fb2fd8c108f49fa8f51',
+      'Download a working copy here. To save and review proposals in Caspio, use the planning desk.'],
     desk:       ['Grants', 'Grants desk', 'inbox', '97594000f10920f58af94f769d37',
       'Search requests by reference, stage or owner. Select a grant in the register to see its agreement and invoices.'],
+    intake:     ['Grants', 'Regional grant intake', 'plus', '975940006624d6a7d4ea4f6fbdd0',
+      'Use demo data only. Choose a submitted plan with a partner. Practice approvals do not create grant requests.'],
     overview:   ['Grants', 'Grant overview', 'eye', '97594000fc31ab1767eb4e4981ac',
       'Review the selected grant, its project, partner and funding decision.', true],
     agreement:  ['Grants', 'Agreement readiness', 'orders', '9759400098bb2a1613d047119a6d',
@@ -71,6 +79,7 @@
     if(p===evidence)return allowed&&from==='invoices'&&ids[0]===grant&&invoices.length===1&&validID(invoices[0])?path('evidence',grant,invoices[0]):null;
     if(invoices.length || (grant && p.record && ids[0]!==grant))return null;
     if(!allowed || !target(p.key,ids[0])?.embed)return null;
+    if(from==='intake'&&!grant&&['overview','desk','proposal'].includes(p.key))return path(p.key,ids[0]);
     if(['desk','management'].includes(from) ? p!==pages.overview || grant :
       !['overview','agreement','invoices','evidence'].includes(from) || !p.record || ids[0]!==grant)return null;
     return path(p.key,ids[0]);
