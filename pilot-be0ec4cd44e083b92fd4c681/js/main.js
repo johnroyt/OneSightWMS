@@ -6,7 +6,7 @@
   const current=here?.p;
   const grant=here?.id||'';
   const selected=p=>target(p.key,grant,location.origin,undefined,here?.invoice||'');
-  const isDashboard=p=>p?.key==='management';
+  const isDashboard=p=>p?.key==='management'||p?.key==='october';
   const custom={
     layers:'M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5',
     calendar:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h2 M14 14h2 M8 17h2',
@@ -30,7 +30,7 @@
     const grouped=Array.from(new Set(Object.values(pages).map(p=>p.section)));
     const sections=grouped.map(name=>{
       const items=Object.values(pages).filter(p=>p.section===name).map(p=>
-        '<a class="nav-item'+(p===current||(p===pages.management&&isDashboard(current))?' active" aria-current="page"':'"')+' href="'+href(p,p.record?grant:'')+'">'+icon(p.icon)+'<span>'+p.title+'</span></a>').join('');
+        '<a class="nav-item'+(p===current||(p===pages.management&&isDashboard(current))||(p===pages.invoices&&current?.key==='evidence')?' active" aria-current="page"':'"')+' href="'+href(p,p.record?grant:'')+'">'+icon(p.icon)+'<span>'+p.title+'</span></a>').join('');
       return '<nav class="nav-section" aria-label="'+name+'"><div class="nav-section-title">'+name+'</div>'+items+'</nav>';
     }).join('');
     $('sidebar-container').innerHTML='<button class="sidebar-overlay" id="shade" aria-label="Dismiss menu" hidden></button>'+
@@ -78,10 +78,10 @@
   }
   function home(){
     return '<div class="intro"><div><div class="eyebrow">OneSight Foundation</div><h1>Grants &amp; activities</h1></div><span class="mode">'+icon('lock')+'Caspio access</span></div>'+
-      '<section class="hero"><div class="hero-copy"><div class="kicker">Grants desk · Demo records</div><h2>Review grant requests</h2><p>Check the stage, partner and funding decision for each request.</p>'+
+      '<section class="hero"><div class="hero-copy"><div class="kicker">Grants desk · Demo records</div><h2>Follow a grant from request to invoice</h2><p>Find a request, check the agreement or trace the evidence behind an invoice.</p>'+
       launch(pages.desk,'','Open grants desk','btn white')+' <a class="btn white" href="'+path('management')+'">Management dashboard'+icon('dashboard')+'</a></div><div class="art" aria-hidden="true"></div></section>'+
       '<div class="section-heading"><h2>October 2026 portfolio</h2></div>'+
-      '<section class="panel tile"><h3>Optimy snapshot</h3><p>Search the monthly report separately from the demo register.</p>'+launch(pages.portfolio,'','Open portfolio','go')+'</section>'+
+      '<section class="panel tile"><h3>Optimy snapshot</h3><p>Review outstanding items or search all applications in the monthly report.</p><div class="report-tools">'+launch({key:'october'},'','Review follow-ups','go')+launch(pages.portfolio,'','Open portfolio','go')+'</div></section>'+
       finder(pages.overview,'');
   }
   function recordMenu(p,id){
@@ -92,9 +92,9 @@
     const crumb='<div class="intro"><div><div class="eyebrow">'+p.section+'</div><h1>'+p.title+'</h1></div>'+(p.record?'<a class="btn" href="'+href(pages.desk)+'">'+icon('back')+'Grants desk</a>':'')+'</div>';
     if(!dest) return crumb+'<p class="intro-note">'+p.description+'</p>'+finder(p,'')+
       '<div class="footnote">'+icon('info')+'<span>Need the grant ID? '+launch(pages.desk,'','Find it in the grants desk','go')+'</span></div>';
-    const context='';
+    const context=p.key==='evidence'?'<div class="context">Grant <strong>'+id+'</strong> Invoice <strong>'+here.invoice+'</strong><a href="'+href(pages.invoices,id)+'">Back to invoices</a></div>'+recordMenu(pages.invoices,id):p.record?'<div class="context">Grant <strong>'+id+'</strong><a href="'+href(p)+'">Change grant</a></div>'+recordMenu(p,id):'';
     if(dest.embed){
-      const note=isDashboard(p)?'Live register · Demo grants':p===pages.portfolio?'October 2026 snapshot · Optimy project IDs':p===pages.desk?'Demo requests · Select a grant ID to open its overview.':'';
+      const note=isDashboard(p)?(p.key==='management'?'Live register · Demo grants':'October 2026 · Optimy snapshot'):p.key==='evidence'?'Routing authorization and payment are separate.':p===pages.portfolio?'October 2026 snapshot · Optimy project IDs':p===pages.desk?'Demo requests · Select a grant ID to open its overview.':'';
       const heading=p===pages.overview?'<div class="intro"><div><div class="eyebrow">Demo grant</div><h1>'+id+'</h1></div><a class="btn" href="'+href(pages.desk)+'">'+icon('back')+'Grants desk</a></div>'+recordMenu(p,id):crumb+context;
       const tools=note?'<span>'+note+'</span>':'<a class="go" href="'+href(p)+'">Change grant</a>';
       const extra=isDashboard(p)?window.GrantDashboard.header(p.key):'';
@@ -162,9 +162,6 @@
       }
       if(p.record||p===pages.desk||p===pages.management){
         for(const a of container.querySelectorAll('a[href]:not([download]):not([onclick])')){
-          if(p===pages.overview && /^\/dp\/[^?]+\?.*cbUI=1/.test(a.getAttribute('href'))){
-            a.remove();continue;
-          }
           const next=internal(a.getAttribute('href'),p.key,id);
           if(!next)continue;
           const dest=route(next.split('?')[1]||'');

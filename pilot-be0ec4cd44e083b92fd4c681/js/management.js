@@ -1,7 +1,7 @@
 // Summaries live only in the current authenticated report document.
 (function(){
 'use strict';
-const {path,validID}=window.GrantSite;
+const {path,validID,hasOctober}=window.GrantSite;
 const txt=x=>String(x??'').replace(/\s+/g,' ').trim();
 const esc=x=>String(x??'').replace(/[<>"'&]/g,s=>'&#'+s.charCodeAt(0)+';');
 const dollars=x=>x===null?'Unknown':(x/100).toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:x%100?2:0});
@@ -14,7 +14,7 @@ const money=x=>{
 };
 function header(key){
  const tab=(k,label)=>'<a href="'+path(k)+'"'+(k===key?' aria-current="page"':'')+'>'+label+'</a>';
- return '<nav class="tabs mg-switch" aria-label="Management views">'+tab('management','Grant operations')+tab('portfolio','October portfolio')+'</nav><div id="mg-view"></div>';
+ return '<nav class="tabs mg-switch" aria-label="Management views">'+tab('management','Grant operations')+tab('october','October follow-up')+'</nav><div id="mg-view"></div>';
 }
 function cell(c){
  if(!c.querySelector?.('.cbResultSetLabel'))return txt(c.textContent);
@@ -64,7 +64,7 @@ function render(host,rows){
    return '<button type="button" class="mg-bar" data-mg="stage-'+esc(stage)+'" aria-pressed="'+(filter==='stage-'+stage)+'"><span>'+esc(stage)+'</span><span class="mg-track"><i style="width:'+100*n/base.length+'%"></i></span><b>'+n+'</b></button>';
   }).join('');
   const funds=s.amounts.map(x=>'<tr><th>'+x.code+'</th><td>'+dollars(x.requested)+'</td><td>'+dollars(x.awarded)+'</td><td>'+x.known+' / '+x.n+'</td></tr>').join('');
-  const queue=view.map(x=>'<tr><th>'+route(x,'overview',esc(x.ref||x.id))+'<small>'+esc(x.id)+'</small></th><td>'+esc(x.owner)+'</td><td><span class="mg-chip">'+esc(x.stage)+'</span></td><td>'+display(x.ccy,x.request)+'</td><td>'+display(x.ccy,x.award)+'</td><td>'+route(x,'overview','Review grant')+'</td></tr>').join('');
+  const queue=view.map(x=>'<tr><th>'+route(x,'overview',esc(x.ref||x.id))+'<small>'+esc(x.id)+'</small></th><td>'+esc(x.owner)+'</td><td><span class="mg-chip">'+esc(x.stage)+'</span></td><td>'+display(x.ccy,x.request)+'</td><td>'+display(x.ccy,x.award)+'</td><td>'+route(x,'agreement','Agreement')+' &nbsp; '+route(x,'invoices','Invoices')+'</td></tr>').join('');
   box.innerHTML='<div class="mg-stats">'+card('all','Requests',s.count,'In this selection')+card('award','Award recorded',s.awards,'Amount on file')+card('missing','Missing request amount',s.missing,'Review before comparing')+'</div>'+
    '<div class="mg-grid"><section class="panel"><h3>Internal stage</h3>'+bars+'</section><section class="panel"><h3>Amounts by currency</h3><table><thead><tr><th>Currency</th><th>Requested</th><th>Awarded</th><th>With award</th></tr></thead><tbody>'+funds+'</tbody></table><small>Only known amounts are included. '+(s.noCurrency?s.noCurrency+' missing currency. ':'')+'Awards do not confirm payment.</small></section></div>'+
    '<section class="panel mg-queue"><div class="mg-head"><h3 aria-live="polite">Review queue · '+view.length+' of '+s.count+'</h3><button type="button" class="go" data-mg="all">Show all</button></div><table><thead><tr><th>Reference</th><th>Owner</th><th>Stage</th><th>Requested</th><th>Awarded</th><th>Review</th></tr></thead><tbody>'+queue+'</tbody></table>'+(!queue?'<p>No requests in this selection.</p>':'')+'</section>'+
@@ -95,6 +95,12 @@ function update(container,key){
  const fingerprint=key+matrix.innerText+container.innerText.slice(-110);
  if(last===fingerprint&&view.childElementCount)return;
  clear();last=fingerprint;
+ if(key==='october'){
+  const slot=document.createElement('div');view.appendChild(slot);
+  if(hasOctober)window.GDManagementOctober.mount(slot,matrix,cell);
+  else slot.textContent='Showing the portfolio search. The dedicated October follow-up report is pending. Totals are withheld.';
+  return;
+ }
  try{
   const rows=parse(matrix),count=container.innerText.replace(/,/g,'').match(/Records?\s+(\d+)\s*[-–]\s*(\d+)\s+of\s+(\d+)/i);
   if(!count||+count[1]!==1||+count[2]!==rows.length||+count[3]!==rows.length)throw Error('pagination');
