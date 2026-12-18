@@ -1,0 +1,56 @@
+/* WMS visual tokens. Fonts resolve locally. */
+:root {
+    /* Surfaces */
+    --c-bg:        #F7F5F1;   /* warm off-white app background */
+    --c-surface:   #FFFFFF;
+    --c-surface-2: #FBF9F4;   /* table headers, subdued blocks */
+    --c-sidebar:   #0E2A47;   /* deep navy */
+    --c-sidebar-2: #1B3A5C;
+    --c-sidebar-3: #25496D;
+
+    /* Text */
+    --c-ink:       #11233A;
+    --c-ink-2:     #3B4A5C;
+    --c-ink-3:     #6B7787;
+    --c-ink-4:     #97A1AE;
+    --c-on-dark:   #E8EEF6;
+    --c-on-dark-2: #9CB0CC;
+
+    /* Borders */
+    --c-line:      #E5E0D6;
+    --c-line-2:    #EFEAE0;
+    --c-line-dark: #1F3F61;
+
+    /* Brand */
+    --c-primary:        #117C99;   /* refreshed teal */
+    --c-primary-ink:    #0A5A70;
+    --c-primary-soft:   #E3EFF3;
+    --c-accent:         #C8742C;   /* warm box-ribbon orange, used sparingly */
+    --c-accent-soft:    #F7ECDC;
+
+    /* Status */
+    --c-success:        #2E7D5C;
+    --c-success-soft:   #E1F0E8;
+    --c-warning:        #B57A1A;
+    --c-warning-soft:   #F7ECCD;
+    --c-danger:         #B0413E;
+    --c-danger-soft:    #F4DEDC;
+    --c-info:           #117C99;
+    --c-info-soft:      #E3EFF3;
+
+    /* Type */
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Geometry */
+    --radius-sm: 4px;
+    --radius:    6px;
+    --radius-lg: 10px;
+    --shadow-sm: 0 1px 0 rgba(17, 35, 58, 0.04), 0 1px 2px rgba(17, 35, 58, 0.04);
+    --shadow:    0 1px 0 rgba(17, 35, 58, 0.04), 0 4px 10px rgba(17, 35, 58, 0.05);
+    --shadow-pop:0 8px 24px rgba(17, 35, 58, 0.12);
+
+    /* Layout */
+    --sidebar-w: 240px;
+    --header-h:  48px;
+}
