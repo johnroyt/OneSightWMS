@@ -100,9 +100,46 @@
       const extra=isDashboard(p)?window.GrantDashboard.header(p.key):'';
       return '<div class="report-'+p.key+'">'+heading+extra+'<div class="report-tools">'+tools+'<a class="go" target="_blank" rel="noopener noreferrer" href="'+dest.direct.replaceAll('&','&amp;')+'">Open in Caspio'+icon('external')+'</a></div>'+
         '<section class="dp panel" aria-label="'+p.title+'"><p id="dp-state" role="status">Opening Caspio…</p><div id="dp-root" class="datapage-container"></div>'+
-        '<p id="dp-login" class="intro-note" hidden>If you still see Login after signing in, <button type="button" class="go" id="dp-refresh">refresh this report</button>.</p></section></div>';
+        '<p id="dp-login" class="intro-note" hidden>After signing in, return to this tab if the sign-in screen stays blank. If Login is still here, <button type="button" class="go" id="dp-refresh">refresh this report</button>.</p></section></div>';
     }
     return crumb+'<p>Open the test link on WMS to load this report.</p>';
+  }
+  function watchLoginReturn(container){
+    // Caspio owns the sign-in window. Only retry the original URL after the
+    // user has actually opened Login and left this report.
+    let pending=false,away=false,reloading=false,retry;
+    function reload(){
+      if(reloading)return;
+      reloading=true;
+      clearTimeout(retry);
+      location.reload();
+    }
+    container.addEventListener('click',event=>{
+      if(!event.target.closest('.cbLoginButton'))return;
+      clearTimeout(retry);
+      pending=true;
+      away=false;
+    },true);
+    function leave(){
+      if(!pending)return;
+      clearTimeout(retry);
+      away=true;
+    }
+    function resume(){
+      if(!pending||!away||document.hidden)return;
+      away=false;
+      // Give the embedded page time to finish its own sign-in callback.
+      retry=setTimeout(()=>{
+        if(document.hidden){leave();return}
+        pending=false;
+        if(container.querySelector('.cbLoginButton'))reload();
+      },900);
+    }
+    document.addEventListener('visibilitychange',()=>document.hidden?leave():resume());
+    window.addEventListener('blur',leave);
+    window.addEventListener('focus',resume);
+    window.addEventListener('pageshow',event=>{if(event.persisted)reload()});
+    $('dp-refresh').onclick=reload;
   }
   function mount(p,id){
     const dest=selected(p);
@@ -110,7 +147,7 @@
     const container=$('dp-root'),state=$('dp-state');
     const script=document.createElement('script');
     let finished=false;
-    $('dp-refresh').onclick=()=>location.reload();
+    watchLoginReturn(container);
     // Caspio emits root-relative /dp/ links on every search. Resolve the known record
     // destinations before clicks, including middle clicks and keyboard navigation.
     function syncReport(){
@@ -165,7 +202,6 @@
     });
     script.onerror=()=>{clearTimeout(timer);observer.disconnect();fail('Caspio could not load the DataPage. Confirm its deployment and access settings.')};
     script.onload=done;script.src=dest.href;container.appendChild(script);
-    window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   }
   sidebar();
   document.title=(current?.title||'Invalid link')+' · OneSight Grants & Activities';
