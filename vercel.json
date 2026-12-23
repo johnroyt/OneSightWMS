@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/planning-center",
+      "destination": "https://onesight-planning-rehearsal.operations-78f.workers.dev/planning-center"
+    },
+    {
+      "source": "/planning-center/:path*",
+      "destination": "https://onesight-planning-rehearsal.operations-78f.workers.dev/planning-center/:path*"
+    }
+  ]
+}
